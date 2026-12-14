@@ -9,6 +9,9 @@ The Vego toolchain has its own version, which `vegoc version` prints.
 
 ### Changed
 
+- All backends now use CLDR 49 and Unicode 18.0.0 for their embedded locale data.
+  The CLDR release drops 204 locale IDs and adds 11, for a total of 929.
+  Names no longer present in CLDR cannot be opened; the built-in `C` and `POSIX` aliases are unchanged.
 - A pattern that is too big for the engine now fails to compile with a capacity error.
   Such patterns used to compile, and then searches failed with that error, sometimes on every subject.
   For example, `^b$|^((a{0,255}){0,255}){0,255}c$` failed even on `c`.

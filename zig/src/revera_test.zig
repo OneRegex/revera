@@ -167,7 +167,7 @@ test "locales" {
 
     const names = try revera.Locale.names(gpa);
     defer gpa.free(names);
-    try testing.expect(names.len > 1000);
+    try testing.expectEqual(929, names.len);
 }
 
 test "compile failure reports a position" {

@@ -9,8 +9,7 @@ Match positions and compile error positions are byte offsets.
 
 ## Requirements
 
-The package currently builds with Zig `0.17.0-dev.1936+5a625d5f3` and has no external dependencies.
-Later compatible development snapshots may also work, but there is no stable Zig 0.17 release to require yet.
+The package is tested with Zig 0.18 and has no external dependencies.
 Its CLDR locale data is embedded in the module.
 
 ## Add the dependency

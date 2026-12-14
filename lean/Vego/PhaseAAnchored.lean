@@ -642,21 +642,21 @@ theorem boundaryBody_depth (p : Prog) (atoms : Atoms) (input : Input) (st : St) 
       · omega)
   -- The two claims.
   simp only [r, boundaryBody]
-  rw [if_neg (by simp only [beq_iff_eq]; exact Nat.ne_of_lt hpos)]
+  rw [ite_eq_right (by simp only [beq_iff_eq]; exact Nat.ne_of_lt hpos)]
   refine ⟨?_, ?_⟩
   · intro hnil hmatched
     -- Nothing is queued and nothing is live, so the boundary does nothing and the pending test fails.
     have hq : ((st.setFlags input prev).copyQueue active).queue = [] := by simp [hnil]
     have hsp : spawn p ((st.setFlags input prev).copyQueue active) si = (st.setFlags input prev).copyQueue active := by
       unfold spawn
-      rw [if_pos (by simp [hmatched])]
+      rw [ite_eq_left (by simp [hmatched])]
     have hcl : closeAt p si ((st.setFlags input prev).copyQueue active) = (st.setFlags input prev).copyQueue active := by
       unfold closeAt
       have : closureFuel p ((st.setFlags input prev).copyQueue active) =
           (((st.setFlags input prev).copyQueue active).queue.length + (p.n + 1) * (p.n + 1)) + 1 := rfl
       rw [this]
       simp only [paClosure]
-      rw [if_pos (by simp [hnil])]
+      rw [ite_eq_left (by simp [hnil])]
     have hco : paConsume p atoms input ((st.setFlags input prev).copyQueue active) si =
         (st.setFlags input prev).copyQueue active := by
       unfold paConsume
@@ -664,7 +664,7 @@ theorem boundaryBody_depth (p : Prog) (atoms : Atoms) (input : Input) (st : St) 
       rfl
     rw [hsp, hcl, hco]
     unfold afterConsume
-    rw [if_pos (by simp [hmatched])]
+    rw [ite_eq_left (by simp [hmatched])]
     have hpend : (pendingFrom p ((st.setFlags input prev).copyQueue active) 1 p.ring).1 = false := by
       apply pendingFrom_none p _ hring
       rw [St.ci_copyQueue, St.ci_setFlags, hslots2]
@@ -682,11 +682,11 @@ theorem boundaryBody_depth (p : Prog) (atoms : Atoms) (input : Input) (st : St) 
       intro s size hs
       unfold afterConsume at hs ⊢
       by_cases hm : s.matched = true
-      · rw [if_pos hm] at hs ⊢
+      · rw [ite_eq_left hm] at hs ⊢
         by_cases hp : (pendingFrom p s 1 p.ring).1 = true
-        · rw [if_pos hp] at hs ⊢; exact ⟨rfl, rfl, rfl⟩
-        · rw [if_neg hp] at hs; simp at hs
-      · rw [if_neg hm] at hs ⊢; exact ⟨rfl, rfl, rfl⟩
+        · rw [ite_eq_left hp] at hs ⊢; exact ⟨rfl, rfl, rfl⟩
+        · rw [ite_eq_right hp] at hs; simp at hs
+      · rw [ite_eq_right hm] at hs ⊢; exact ⟨rfl, rfl, rfl⟩
     obtain ⟨hci', hslots', hpos'⟩ := hadv _ _ hsome
     have hsl : ∀ sj, (afterConsume p (paConsume p atoms input
         (closeAt p si (spawn p ((st.setFlags input prev).copyQueue active) si)) si)
@@ -775,14 +775,14 @@ theorem boundaryStep_depth (p : Prog) (atoms : Atoms) (input : Input) (st : St) 
   unfold boundaryAfterFilter at hsome ⊢
   split at hsome
   · rename_i hcond
-    rw [if_pos hcond]
+    rw [ite_eq_left hcond]
     have hcond' := hcond
     simp only [Bool.and_eq_true, List.isEmpty_iff, Bool.not_eq_true', decide_eq_true_eq, hpos0] at hcond'
     obtain ⟨⟨⟨⟨_, _⟩, _⟩, hlt⟩, _⟩ := hcond'
     have hjump : (scanAhead p input (st.bumpBoundaries.filterSlot (st.ci % p.ring) (paGen st.ci)).pos).1 >
         (st.bumpBoundaries.filterSlot (st.ci % p.ring) (paGen st.ci)).pos := by
       rw [hpos0, hscan]; exact hlt
-    rw [if_pos hjump]
+    rw [ite_eq_left hjump]
     -- The jump: one more boundary, at the end of the subject, with nothing live.
     have hci1 : st.ci ≤ depth + 1 := by
       rcases hcile with h | h
@@ -814,14 +814,14 @@ theorem boundaryStep_depth (p : Prog) (atoms : Atoms) (input : Input) (st : St) 
       show (scanAhead p input st.pos).1 = input.bytes.size
       exact hscan
   · rename_i hcond
-    rw [if_neg hcond]
+    rw [ite_eq_right hcond]
     -- The body: the end returns, and a continuation is one more boundary with the arrivals it filed.
     by_cases hend : st.pos = input.bytes.size
     · exfalso
       have hnone : (boundaryBody p atoms input (st.bumpBoundaries.filterSlot (st.ci % p.ring) (paGen st.ci))
           (st.ci % p.ring) prev (liveAt st (st.ci % p.ring) (paGen st.ci))).2 = none := by
         unfold boundaryBody
-        rw [if_pos (by rw [hpos0]; simpa using hend)]
+        rw [ite_eq_left (by rw [hpos0]; simpa using hend)]
       rw [hnone] at hsome
       simp at hsome
     · have hlt : st.pos < input.bytes.size := Nat.lt_of_le_of_ne hpos hend
@@ -875,14 +875,14 @@ theorem prepare_depthInv (p : Prog) (d : Nat → Nat) (depth : Nat) (input : Inp
     · rename_i h; simp [h]
   refine ⟨?_, ?_, ?_, by simp [prepare], by simp [prepare], by simp [prepare]⟩
   · intro si hsi pc hpc
-    rw [hslot si hsi pc, if_pos hpc]
+    rw [hslot si hsi pc, ite_eq_left hpc]
     simp [prepare, paGen]
   · intro si hsi
     rw [prepare_slot p si hsi]
     simp [prepare, paGen]
   · intro pc hpc hf
     have hsi : (prepare p).ci % p.ring < p.ring := Nat.mod_lt _ (by omega)
-    rw [hslot _ hsi pc, if_pos hpc] at hf
+    rw [hslot _ hsi pc, ite_eq_left hpc] at hf
     simp [prepare, paGen] at hf
 
 theorem paRun_depth (p : Prog) (atoms : Atoms) (input : Input) (atom : Nat) (d : Nat → Nat) (seed : Nat → Bool)

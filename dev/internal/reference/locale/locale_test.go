@@ -289,10 +289,10 @@ func TestMinEquivLength(t *testing.T) {
 }
 
 func TestNames(t *testing.T) {
-	if Count() != 1122 {
+	if Count() != 929 {
 		t.Fatalf("Count() = %d", Count())
 	}
-	if Name(0) != "aa" {
+	if Name(0) != "ady" {
 		t.Fatalf("Name(0) = %q", Name(0))
 	}
 	if Name(Count()) != "" {

@@ -212,7 +212,7 @@ static void locales(void) {
     }
     revera_locale_free(locale);
     check(revera_locale_open("xx-not-there", 12, "", 0) == NULL, "unknown locale");
-    check(revera_locale_count() > 1000, "locale names");
+    check(revera_locale_count() == 929, "locale names");
     const char *name;
     size_t name_len;
     check(revera_locale_name(0, &name, &name_len) && name != NULL && name_len > 0,

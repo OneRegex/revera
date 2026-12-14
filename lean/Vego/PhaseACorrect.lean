@@ -211,7 +211,7 @@ theorem ctrLess_bumpFrom (slots : List Nat) (delta : Nat) (a b : List Nat) (n : 
         simp only [decide_eq_true_eq] at h
         split
         · have : ¬ (x + delta = y + delta) := by omega
-          rw [if_neg this]; simp; omega
+          rw [ite_eq_right this]; simp; omega
         · simp; omega
 
 /-- A strictly smaller vector stays strictly smaller than the other side after increments on that side alone. -/
@@ -230,13 +230,13 @@ theorem ctrLess_bumpFrom_right (slots : List Nat) (delta : Nat) (a b : List Nat)
         · by_cases hd : delta = 0
           · subst hd; simp; exact ih ys (n + 1) h
           · have : ¬ (x = x + delta) := by omega
-            rw [if_neg this]; simp; omega
+            rw [ite_eq_right this]; simp; omega
         · simp; exact ih ys (n + 1) h
       · rename_i _hxy
         simp only [decide_eq_true_eq] at h
         split
         · have : ¬ (x = y + delta) := by omega
-          rw [if_neg this]; simp; omega
+          rw [ite_eq_right this]; simp; omega
         · simp; omega
 
 theorem ctrLess_bumpCtr (slots : List Nat) (delta : Nat) (a b : List Nat) (h : ctrLess a b = true) :
@@ -1067,7 +1067,7 @@ theorem handleOp_correct (p : Prog) (atoms : Atoms) (input : Input) (hwf : p.wf)
     rename_i hop
     have hop' : p.op pc = .bol := hop
     by_cases hb : st.bol = true
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       have he := hedge_bol hop' (hinv.bol_eq.mp hb)
       obtain ⟨hi1, hpost1, hb1, hm1, hself1, _, _, _, _⟩ :=
         relax_transition p atoms input hwf pos si st pc _ v hinv hpc hReach hlen he
@@ -1079,7 +1079,7 @@ theorem handleOp_correct (p : Prog) (atoms : Atoms) (input : Input) (hwf : p.wf)
         simp only [EpsEdge, hop'] at hq
         rw [hq.2]; exact hpost1
       · left; exact hs1
-    · rw [if_neg hb]
+    · rw [ite_eq_right hb]
       refine ⟨hinv.close fun _ => Or.inr ⟨fun q hq => ?_, fun ha => by rw [hop'] at ha; cases ha⟩,
         fun hm => ⟨hm, selLE_refl _⟩⟩
       simp only [EpsEdge, hop'] at hq
@@ -1088,7 +1088,7 @@ theorem handleOp_correct (p : Prog) (atoms : Atoms) (input : Input) (hwf : p.wf)
     rename_i hop
     have hop' : p.op pc = .eol := hop
     by_cases hb : st.eol = true
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       have he := hedge_eol hop' (hinv.eol_eq.mp hb)
       obtain ⟨hi1, hpost1, hb1, hm1, hself1, _, _, _, _⟩ :=
         relax_transition p atoms input hwf pos si st pc _ v hinv hpc hReach hlen he
@@ -1100,7 +1100,7 @@ theorem handleOp_correct (p : Prog) (atoms : Atoms) (input : Input) (hwf : p.wf)
         simp only [EpsEdge, hop'] at hq
         rw [hq.2]; exact hpost1
       · left; exact hs1
-    · rw [if_neg hb]
+    · rw [ite_eq_right hb]
       refine ⟨hinv.close fun _ => Or.inr ⟨fun q hq => ?_, fun ha => by rw [hop'] at ha; cases ha⟩,
         fun hm => ⟨hm, selLE_refl _⟩⟩
       simp only [EpsEdge, hop'] at hq
@@ -1257,7 +1257,7 @@ theorem advance_ge (input : Input) (pos : Nat) : ∀ d, pos ≤ advance input po
 
 theorem stepPos_gt (input : Input) (pos : Nat) (h : pos < input.bytes.size) : pos < stepPos input pos := by
   unfold stepPos sizeAt
-  rw [if_neg (by simp; omega)]
+  rw [ite_eq_right (by simp; omega)]
   have := (decodeRuneAt_size input.bytes pos h).1
   omega
 
@@ -1380,18 +1380,18 @@ theorem handleOp_persist (p : Prog) (atoms : Atoms) (input : Input) (hwf : p.wf)
     exact ⟨fun h => hholds1 r w hr h, fun h => hdom1 w h⟩
   · rename_i hop
     by_cases hb : st.bol = true
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       obtain ⟨_, _, _, _, _, hholds1, hdom1, _, _⟩ :=
         relax_transition p atoms input hwf pos si st pc _ v hinv hpc hReach hlen (hedge_bol hop (hinv.bol_eq.mp hb))
       exact ⟨fun h => hholds1 r w hr h, fun h => hdom1 w h⟩
-    · rw [if_neg hb]; exact ⟨id, id⟩
+    · rw [ite_eq_right hb]; exact ⟨id, id⟩
   · rename_i hop
     by_cases hb : st.eol = true
-    · rw [if_pos hb]
+    · rw [ite_eq_left hb]
       obtain ⟨_, _, _, _, _, hholds1, hdom1, _, _⟩ :=
         relax_transition p atoms input hwf pos si st pc _ v hinv hpc hReach hlen (hedge_eol hop (hinv.eol_eq.mp hb))
       exact ⟨fun h => hholds1 r w hr h, fun h => hdom1 w h⟩
-    · rw [if_neg hb]; exact ⟨id, id⟩
+    · rw [ite_eq_right hb]; exact ⟨id, id⟩
   · exact ⟨fun h => Holds_paConsider _ _ _ _ _ _ _ _ h, fun h => Dom_paConsider p.k st v.1 v.2 st.pos w h hlen hinv.bestLen⟩
   · exact ⟨id, id⟩
 
@@ -1489,7 +1489,7 @@ theorem stepPos_le_size (input : Input) (pos : Nat) (h : pos ≤ input.bytes.siz
   unfold stepPos sizeAt
   by_cases he : pos = input.bytes.size
   · simp [he]
-  · rw [if_neg (by simpa using he)]
+  · rw [ite_eq_right (by simpa using he)]
     exact (decodeRuneAt_size input.bytes pos (by omega)).2
 
 theorem chainPos_le_size (input : Input) (i : Nat) : chainPos input i ≤ input.bytes.size := by

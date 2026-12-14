@@ -8,7 +8,7 @@ test_lookup(void)
 {
     rv_locale locale;
     size_t index;
-    assert(rv_locale_count() == 1122);
+    assert(rv_locale_count() == 929);
     assert(rv_locale_open("C", NULL, &locale));
     assert(locale.is_posix);
     assert(rv_locale_open("POSIX.UTF-8", "standard", &locale));

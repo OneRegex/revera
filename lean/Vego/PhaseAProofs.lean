@@ -43,15 +43,15 @@ theorem ctrLess_trans (a b c : List Nat) (hab : ctrLess a b = true) (hbc : ctrLe
           · rename_i hyz; subst hyz; simp; exact ih ys zs hab hbc
           · rename_i hyz
             simp only [decide_eq_true_eq] at hbc
-            rw [if_neg hyz]; simpa using hbc
+            rw [ite_eq_right hyz]; simpa using hbc
         · rename_i hxy
           simp only [decide_eq_true_eq] at hab
           split at hbc
-          · rename_i hyz; subst hyz; rw [if_neg hxy]; simpa using hab
+          · rename_i hyz; subst hyz; rw [ite_eq_right hxy]; simpa using hab
           · rename_i hyz
             simp only [decide_eq_true_eq] at hbc
             have : x ≠ z := by omega
-            rw [if_neg this]; simp; omega
+            rw [ite_eq_right this]; simp; omega
 
 /-- A payload: the match start and the counter vector. -/
 abbrev Payload := Nat × List Nat
@@ -109,7 +109,7 @@ theorem rankOf_lt (k : Nat) (V : List Payload) (v old : Payload) (hv : v ∈ V)
       · have : plt k w old = true := plt_trans k w v old hw hlt
         simp [hw, this]
         omega
-      · rw [if_neg hw]
+      · rw [ite_eq_right hw]
         split <;> omega
 
 /-- A known payload is not below itself, so its rank is below the number of known payloads. -/
@@ -1333,18 +1333,18 @@ theorem consumeProbe_step (p : Prog) (atoms : Atoms) (input : Input) (st : St) (
     (consumeProbe p atoms input st aheadReady pc start ctr).1.queue = st.queue := by
   unfold consumeProbe
   by_cases hb : ((p.ins.getD pc default).op == Op.bracket && !(atoms.lens pc).isEmpty) = true
-  · rw [if_pos hb]
+  · rw [ite_eq_left hb]
     have hlens := hawf pc
     have hL : (atoms.lens pc).length * (4 * p.k + 12) ≤ (p.ring - 2) * (4 * p.k + 12) :=
       Nat.mul_le_mul_right _ hlens
     by_cases hr : aheadReady = true
-    · rw [if_pos hr]
+    · rw [ite_eq_left hr]
       obtain ⟨hg2, hc2, hq2⟩ := probeLens_step p atoms hwf (by omega) atom (atoms.lens pc) st pc start ctr hinv hpc
       refine ⟨hg2, ?_, hq2⟩
       subst hr
       simp only [aheadPot, ite_true]
       omega
-    · rw [if_neg hr]
+    · rw [ite_eq_right hr]
       simp only [Bool.not_eq_true] at hr
       subst hr
       obtain ⟨hg, hc, hq⟩ := decodeAhead_step p input st atom hinv
@@ -1352,7 +1352,7 @@ theorem consumeProbe_step (p : Prog) (atoms : Atoms) (input : Input) (st : St) (
       refine ⟨hg2, ?_, by rw [hq2, hq]⟩
       simp only [aheadPot, ite_true, Bool.false_eq_true, ite_false]
       omega
-  · rw [if_neg hb]
+  · rw [ite_eq_right hb]
     exact ⟨hinv, by dsimp only; omega, rfl⟩
 
 theorem consumeFresh_step (p : Prog) (atoms : Atoms) (input : Input) (st : St) (aheadReady : Bool)

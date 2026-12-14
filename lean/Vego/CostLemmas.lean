@@ -400,7 +400,7 @@ theorem cAdd_exact (a b : Nat) (h : cAdd a b < contractCap) :
     cAdd a b = a + b := by
   unfold cAdd at h ⊢
   split
-  · next hs => rw [if_pos hs] at h; omega
+  · next hs => rw [ite_eq_left hs] at h; omega
   · rfl
 
 theorem cMul_le_cap (a b : Nat) : cMul a b ≤ contractCap := by
@@ -423,7 +423,7 @@ theorem cMul_exact (a b : Nat) (h : cMul a b < contractCap) :
   · next hz =>
     split
     · next hsat =>
-      rw [if_neg hz, if_pos hsat] at h
+      rw [ite_eq_right hz, ite_eq_left hsat] at h
       omega
     · rfl
 

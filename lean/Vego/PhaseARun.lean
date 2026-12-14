@@ -57,9 +57,9 @@ theorem decodeAheadFrom_fields (input : Input) : ∀ (fuel at_ : Nat) (st : St),
     intro at_ st
     simp only [decodeAheadFrom, aheadList]
     by_cases h : at_ < input.bytes.size
-    · rw [if_pos h, if_pos h]
+    · rw [ite_eq_left h, ite_eq_left h]
       have hstep : stepPos input at_ = at_ + (decodeRuneAt input.bytes at_).2 := by
-        unfold stepPos sizeAt; rw [if_neg (by simp; omega)]
+        unfold stepPos sizeAt; rw [ite_eq_right (by simp; omega)]
       rw [hstep]
       generalize hdec : decodeRuneAt input.bytes at_ = rs
       obtain ⟨r, size⟩ := rs
@@ -68,7 +68,7 @@ theorem decodeAheadFrom_fields (input : Input) : ∀ (fuel at_ : Nat) (st : St),
       obtain ⟨p1, p2, p3, p4, p5, p6, p7⟩ := pushAhead_fields st r
       refine ⟨?_, h2.trans p2, h3.trans p3, h4.trans p4, h5.trans p5, h6.trans p6, h7.trans p7⟩
       rw [h1, p1, List.append_assoc]; rfl
-    · rw [if_neg h, if_neg h]; simp
+    · rw [ite_eq_right h, ite_eq_right h]; simp
 
 theorem decodeAhead_fields (input : Input) (st : St) :
     (decodeAhead input st).ahead = aheadAt input st.pos ∧ (decodeAhead input st).slots = st.slots ∧
@@ -265,11 +265,11 @@ theorem consumeArrive_inv (p : Prog) (atoms : Atoms) (input : Input) (idx ci : N
   have hcur : st.cur = curAt input (chainPos input idx) := h.cur.trans ctx.cur
   simp only [st', consumeArrive]
   by_cases hs : atoms.single pc st.cur = true
-  · rw [if_pos hs]
+  · rw [ite_eq_left hs]
     have hcons : Consumes p atoms input idx pc 1 := ⟨hop, Or.inl ⟨rfl, ctx.posLt, by rwa [hcur] at hs⟩⟩
     obtain ⟨inv, cov, pers⟩ := ConsInv_arrive p atoms input idx ci st3 st ready done ctx h pc 1 hpc hf hcons
     exact ⟨inv, fun _ => cov, pers⟩
-  · rw [if_neg hs]
+  · rw [ite_eq_right hs]
     refine ⟨h, fun hc => ?_, fun _ _ _ _ _ _ hc => hc⟩
     exfalso
     obtain ⟨_, hc⟩ := hc
@@ -303,7 +303,7 @@ theorem probeLens_inv (p : Prog) (atoms : Atoms) (input : Input) (idx ci : Nat) 
     have hnext := (ctx.wf.2 pc hpc).1
     simp only [st', probeLens]
     by_cases hc : (len ≤ st.ahead.length && atoms.multi pc (List.take len st.ahead)) = true
-    · rw [if_pos hc]
+    · rw [ite_eq_left hc]
       simp only [Bool.and_eq_true, decide_eq_true_eq] at hc
       have hcons : Consumes p atoms input idx pc len :=
         ⟨by rw [hop]; rfl, Or.inr ⟨hop, hmem, by rw [← hahead]; exact hc.1, by rw [← hahead]; exact hc.2⟩⟩
@@ -314,7 +314,7 @@ theorem probeLens_inv (p : Prog) (atoms : Atoms) (input : Input) (idx ci : Nat) 
       rcases List.mem_cons.mp hl with rfl | hl
       · exact pers2 _ _ _ hd.1 hd.2 hnext cov1
       · exact cov2 l hl hcl
-    · rw [if_neg hc]
+    · rw [ite_eq_right hc]
       obtain ⟨inv2, cov2, pers2⟩ := ih _ h hrest
       refine ⟨inv2, fun l hl hcl => ?_, pers2⟩
       rcases List.mem_cons.mp hl with rfl | hl
@@ -341,7 +341,7 @@ theorem consumeProbe_inv (p : Prog) (atoms : Atoms) (input : Input) (idx ci : Na
   intro e r
   simp only [r, consumeProbe]
   by_cases hb : ((p.ins.getD pc default).op == Op.bracket && !(atoms.lens pc).isEmpty) = true
-  · rw [if_pos hb]
+  · rw [ite_eq_left hb]
     simp only [Bool.and_eq_true, Op.beq_iff, Bool.not_eq_true', List.isEmpty_eq_false_iff] at hb
     have hop : p.op pc = .bracket := hb.1
     -- The state the probes start from has the lookahead decoded.
@@ -351,10 +351,10 @@ theorem consumeProbe_inv (p : Prog) (atoms : Atoms) (input : Input) (idx ci : Na
           SlotCov p st (paGen (ci + d)) ((ci + d) % p.ring) r' w →
           SlotCov p st1 (paGen (ci + d)) ((ci + d) % p.ring) r' w) := by
       by_cases hr : ready = true
-      · rw [if_pos hr]
+      · rw [ite_eq_left hr]
         exact ⟨st, rfl, ConsInv_same p atoms input idx ci st3 st st ready true done h rfl rfl rfl rfl rfl rfl
           (fun _ => h.ahead hr), fun _ _ _ _ _ _ hc => hc⟩
-      · rw [if_neg hr]
+      · rw [ite_eq_right hr]
         obtain ⟨_, h2, _, _, _, h6, h7⟩ := decodeAhead_fields input st
         exact ⟨_, rfl, ConsInv_decodeAhead p atoms input idx ci st3 st ready done ctx h,
           fun d r' w _ _ _ hc => SlotCov_of_bestOf p st _ h6 h7 h2 _ _ _ _ hc⟩
@@ -367,7 +367,7 @@ theorem consumeProbe_inv (p : Prog) (atoms : Atoms) (input : Input) (idx ci : Na
     rcases hc' with ⟨hd, _, _⟩ | ⟨_, hd, _, _⟩
     · omega
     · exact cov2 delta hd hc
-  · rw [if_neg hb]
+  · rw [ite_eq_right hb]
     refine ⟨h, fun delta h2 hc => ?_, fun _ _ _ _ _ _ hc => hc⟩
     exfalso
     obtain ⟨_, hc⟩ := hc
@@ -433,7 +433,7 @@ theorem consumeOne_inv (p : Prog) (atoms : Atoms) (input : Input) (idx ci : Nat)
   simp only [r, consumeOne, h.self]
   have hf' := hf
   unfold Fresh at hf'
-  rw [if_neg (by simp [hf'])]
+  rw [ite_eq_right (by simp [hf'])]
   obtain ⟨inv, cov, _⟩ := consumeFresh_inv p atoms input idx ci st3 st.bumpTests ready done ctx
     (ConsInv_bumpTests p atoms input idx ci st3 st ready done h) pc hpc hf
   refine { inv with arrivals := fun q hq hqn hfq delta hc => ?_ }
@@ -969,13 +969,13 @@ theorem body_correct (p : Prog) (atoms : Atoms) (input : Input) (st st1 : St) (p
   simp only [r, boundaryBody]
   rw [hst2, hst3]
   by_cases hend : st1.pos = input.bytes.size
-  · rw [if_pos (by simpa using hend)]
+  · rw [ite_eq_left (by simpa using hend)]
     refine ⟨fun _ => ⟨hinv3.bestCand, fun s c e hc => ?_⟩, fun _ h => by simp at h⟩
     have heL : e ≤ input.bytes.size := by
       obtain ⟨i, _, _, _, rfl⟩ := hc
       exact chainPos_le_size input i
     exact hseen3 s c e hc (by rw [← hpos1, hend]; exact heL)
-  · rw [if_neg (by simpa using hend)]
+  · rw [ite_eq_right (by simpa using hend)]
     have hposLt : chainPos input idx < input.bytes.size :=
       Nat.lt_of_le_of_ne (chainPos_le_size input idx) (by rw [← hpos1]; exact hend)
     have ctx : ConsCtx p atoms input idx st.ci st3 :=
@@ -991,26 +991,26 @@ theorem body_correct (p : Prog) (atoms : Atoms) (input : Input) (st st1 : St) (p
     have hsizeStep : chainPos input (idx + 1) = st1.pos + (decodeRuneAt input.bytes st1.pos).2 := by
       rw [chainPos_succ, ← hpos1]
       unfold stepPos sizeAt
-      rw [if_neg (by simpa using hend)]
+      rw [ite_eq_right (by simpa using hend)]
     have hpos5 : st4.pos + (decodeRuneAt input.bytes st1.pos).2 = chainPos input (idx + 1) := by
       rw [h4.pos, hpos3', ← hpos1, hsizeStep]
     have hci5 : st4.ci + 1 = st.ci + 1 := by rw [h4.ciEq]
     simp only [afterConsume]
     by_cases hm4 : st4.matched = true
-    · rw [if_pos hm4]
+    · rw [ite_eq_left hm4]
       by_cases hnp : (pendingFrom p st4 1 p.ring).1 = true
-      · rw [if_pos hnp]
+      · rw [ite_eq_left hnp]
         refine ⟨fun h => by simp at h, fun prev' h => ?_⟩
         simp only [Option.some.injEq] at h
         subst h
         exact advance_inv p atoms input st st3 st4 _ idx ready hawf hring hposLt hinv3 hgen3 hcur3
           heoF hseen3 h4 hcomp4 rfl hci5 hpos5 rfl rfl
-      · rw [if_neg hnp]
+      · rw [ite_eq_right hnp]
         simp only [Bool.not_eq_true] at hnp
         refine ⟨fun _ => ?_, fun _ h => by simp at h⟩
         exact stop_final p atoms input st st3 st4 _ idx ready hwf hawf hring hposLt hinv3 heoF hseen3 h4 hcomp4
           hm4 hnp rfl rfl
-    · rw [if_neg hm4]
+    · rw [ite_eq_right hm4]
       refine ⟨fun h => by simp at h, fun prev' h => ?_⟩
       simp only [Option.some.injEq] at h
       subst h

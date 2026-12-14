@@ -1,6 +1,6 @@
 // Package locale supplies the LC_CTYPE and ERE-relevant LC_COLLATE operations that the POSIX ERE specification needs.
 // It does not read the host locale database.
-// The committed data comes from CLDR 48.2 and covers all 1,122 CLDR locales plus the POSIX locale.
+// The committed data comes from CLDR 49 and covers all 929 CLDR locales plus the POSIX locale.
 //
 // The data blob is embedded as a string.
 // Every lookup reads fixed-width little-endian fields in place, and allocates nothing.

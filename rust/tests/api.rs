@@ -119,7 +119,7 @@ fn locales() {
     assert!(Locale::open("xx-not-there", "").is_none());
 
     let names = Locale::names();
-    assert!(names.len() > 1000);
+    assert_eq!(names.len(), 929);
     assert!(names.iter().any(|n| n == "cs"));
 }
 

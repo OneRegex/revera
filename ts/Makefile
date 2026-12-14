@@ -14,7 +14,7 @@ check:
 	npx --no-install tsc --noEmit -p tsconfig.json
 
 test:
-	$(NODE) --test test/
+	$(NODE) --test "test/*.test.ts"
 
 clean:
 	rm -rf dist node_modules

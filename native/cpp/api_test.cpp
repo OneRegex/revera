@@ -142,7 +142,7 @@ static void locales() {
     revera::Regex re("[[.ch.]]", {.locale = *cs});
     check(re.matches("ch"), "collating element");
     check(!revera::Locale::open("xx-not-there").has_value(), "unknown locale");
-    check(revera::Locale::names().size() > 1000, "locale names");
+    check(revera::Locale::names().size() == 929, "locale names");
 }
 
 static void errors_carry_a_kind_and_a_position() {

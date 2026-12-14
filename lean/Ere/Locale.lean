@@ -86,32 +86,27 @@ def casePreimages (c : Chr) : List Chr :=
 
 theorem casePreimages_complete (c d : Chr) (h : toUpper d = c ∨ toLower d = c) :
     d = c ∨ d ∈ casePreimages c := by
-  simp only [toUpper, toLower, upper, lower, casePreimages] at *
   rcases h with h | h
-  · split at h
-    · rename_i hd
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at hd
-      subst h
-      have hc : (decide (65 ≤ d - 32) && decide (d - 32 ≤ 90)) = true := by
-        simp only [Bool.and_eq_true, decide_eq_true_eq]; omega
-      rw [if_pos hc]
-      right
-      simp only [List.mem_singleton]
+  · by_cases hd : lower d = true
+    · simp only [toUpper, ite_eq_left hd] at h
+      simp only [lower, Bool.and_eq_true, decide_eq_true_eq] at hd
+      subst c
+      have hc : upper (d - 32) = true := by
+        simp only [upper, Bool.and_eq_true, decide_eq_true_eq]; omega
+      simp only [casePreimages, ite_eq_left hc, List.mem_singleton]
       omega
-    · left; exact h
-  · split at h
-    · rename_i hd
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at hd
-      subst h
-      have hc : (decide (65 ≤ d + 32) && decide (d + 32 ≤ 90)) = false := by
-        simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]; omega
-      have hl : (decide (97 ≤ d + 32) && decide (d + 32 ≤ 122)) = true := by
-        simp only [Bool.and_eq_true, decide_eq_true_eq]; omega
-      rw [if_neg (by rw [hc]; decide), if_pos hl]
-      right
-      simp only [List.mem_singleton]
+    · exact Or.inl (by simpa only [toUpper, ite_eq_right hd] using h)
+  · by_cases hd : upper d = true
+    · simp only [toLower, ite_eq_left hd] at h
+      simp only [upper, Bool.and_eq_true, decide_eq_true_eq] at hd
+      subst c
+      have hc : ¬ upper (d + 32) = true := by
+        simp only [upper, Bool.and_eq_true, decide_eq_true_eq]; omega
+      have hl : lower (d + 32) = true := by
+        simp only [lower, Bool.and_eq_true, decide_eq_true_eq]; omega
+      simp only [casePreimages, ite_eq_right hc, ite_eq_left hl, List.mem_singleton]
       omega
-    · left; exact h
+    · exact Or.inl (by simpa only [toLower, ite_eq_right hd] using h)
 
 end Posix
 

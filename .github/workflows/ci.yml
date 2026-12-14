@@ -7,7 +7,7 @@ on:
 
 # The Zig version follows minimum_zig_version in zig/build.zig.zon; move both together.
 env:
-  ZIG_VERSION: 0.17.0-dev.1936+5a625d5f3
+  ZIG_VERSION: 0.18.0-dev.1813+f034c7617
 
 jobs:
   generated:
@@ -141,10 +141,10 @@ jobs:
           cache-dependency-path: ts/package-lock.json
       - name: The TypeScript type check needs the dev dependencies
         run: cd ts && npm ci
-      - name: Install clang 19, which the native Makefiles need for #embed
+      - name: Install Clang 23 for native conformance builds
         run: |
-          wget -qO- https://apt.llvm.org/llvm.sh | sudo bash -s -- 19
-          echo "CC=clang-19" >> "$GITHUB_ENV"
-          echo "CXX=clang++-19" >> "$GITHUB_ENV"
+          wget -qO- https://apt.llvm.org/llvm.sh | sudo bash -s -- 23
+          echo "CC=clang-23" >> "$GITHUB_ENV"
+          echo "CXX=clang++-23" >> "$GITHUB_ENV"
       - name: Every backend, release and checked builds; the Rust sanitizer build skips without nightly
         run: make conform CONFORM_FLAGS="-quick -stress 2 -allow-skip"

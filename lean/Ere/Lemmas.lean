@@ -22,7 +22,7 @@ theorem casePreimages_sound (c d : Chr) (h : d ∈ casePreimages c) :
     left
     unfold toUpper lower
     simp only [upper, Bool.and_eq_true, decide_eq_true_eq] at hu
-    rw [if_pos (by simp only [Bool.and_eq_true, decide_eq_true_eq]; omega)]
+    rw [ite_eq_left (by simp only [Bool.and_eq_true, decide_eq_true_eq]; omega)]
     omega
   · split at h
     · rename_i hu hl
@@ -31,7 +31,7 @@ theorem casePreimages_sound (c d : Chr) (h : d ∈ casePreimages c) :
       right
       unfold toLower upper
       simp only [lower, Bool.and_eq_true, decide_eq_true_eq] at hl
-      rw [if_pos (by simp only [Bool.and_eq_true, decide_eq_true_eq]; omega)]
+      rw [ite_eq_left (by simp only [Bool.and_eq_true, decide_eq_true_eq]; omega)]
       omega
     · simp at h
 

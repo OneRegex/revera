@@ -4,8 +4,8 @@ This directory holds the C locale runtime and the generated CLDR tables that eve
 
 - `rv_locale.h` is the locale API.
 - `rv_locale.c` answers class, case, collating-element and primary-equivalence lookups without allocating.
-- `rv_locale_data.inc` holds the generated CLDR 48.2 and Unicode 17.0.0 tables.
-  They cover 1,122 CLDR locales with their collation types, plus the `C` and `POSIX` aliases.
+- `rv_locale_data.inc` holds the generated CLDR 49 and Unicode 18.0.0 tables.
+  They cover 929 CLDR locales with their collation types, plus the `C` and `POSIX` aliases.
 - `tools/GenerateLocaleData.java` and `tools/generate-locale-data.sh` reproduce those tables from pinned CLDR artifacts.
 - `tests/` exercises the public API and checks the invariants of the generated tables.
 
@@ -49,14 +49,15 @@ From `dev/`, write selected outputs by passing the input followed by one or more
 
 ## Regenerating the tables
 
-A rebuild of `rv_locale_data.inc` needs JDK 17 or later and the pinned CLDR 48.2 artifacts.
-Run the script from this directory:
+The tables were reproduced with OpenJDK 27.0.1.1; the minimum supported JDK has not been verified.
+Download the pinned artifacts from the [CLDR 49 release](https://github.com/unicode-org/cldr/releases/tag/release-49) and run the script from this directory:
 
 ```sh
-tools/generate-locale-data.sh cldr-common-48.2.zip cldr-tools-48.2.jar "$JAVA_HOME"
+tools/generate-locale-data.sh cldr-common-49.zip cldr-tools-49.jar "$JAVA_HOME"
 ```
 
-It verifies the SHA-512 of both inputs, compiles the generator, and writes `rv_locale_data.inc`.
+The script uses `sha512sum` or `shasum` to verify both inputs, compiles the generator, and writes `rv_locale_data.inc` with a 4 GiB Java heap limit.
+The tools jar bundles ICU4J 79.1; no separate ICU4J download is needed.
 An optional fourth argument selects a different output path.
 
 Run `cd ../dev && go run ./internal/genlocale` afterwards to rebuild every `data.bin` copy.

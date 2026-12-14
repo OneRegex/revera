@@ -28,7 +28,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && cp src/data.bin dist/data.bin",
     "check": "tsc --noEmit -p tsconfig.json",
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.ts\"",
     "prepack": "npm run build"
   },
   "keywords": [
@@ -38,7 +38,7 @@
     "regular-expressions"
   ],
   "devDependencies": {
-    "@types/node": "^26.4.1",
-    "typescript": "^5.9.3"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
   }
 }

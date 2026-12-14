@@ -133,7 +133,7 @@ func TestAPILocale(t *testing.T) {
 		t.Fatal("expected an unknown locale to fail")
 	}
 	names := LocaleNames()
-	if len(names) < 1000 || !slices.Contains(names, "cs") {
+	if len(names) != 929 || !slices.Contains(names, "cs") {
 		t.Fatalf("LocaleNames returned %d names", len(names))
 	}
 }

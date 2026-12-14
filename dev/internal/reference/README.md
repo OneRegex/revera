@@ -11,8 +11,8 @@ Specifically, it includes the Issue 8 repetition modifier, written `*?`, `+?`, `
 ## Packages
 
 - `reference`, imported as `github.com/oneregex/revera/dev/internal/reference`, is the engine and its regcomp-style API.
-- `reference/locale`, imported as `github.com/oneregex/revera/dev/internal/reference/locale`, supplies `LC_CTYPE` and the ERE-relevant `LC_COLLATE` operations from embedded CLDR 48.2 data.
-  It covers the POSIX locale and all 1,122 CLDR locales, with collation-type selection.
+- `reference/locale`, imported as `github.com/oneregex/revera/dev/internal/reference/locale`, supplies `LC_CTYPE` and the ERE-relevant `LC_COLLATE` operations from embedded CLDR 49 data.
+  It covers the POSIX locale and all 929 CLDR locales, with collation-type selection.
   It never reads the host locale database, so the results are identical on every platform.
 - `reference/libcre`, imported as `github.com/oneregex/revera/dev/internal/reference/libcre`, is the cgo wrapper around the host `regcomp()` and `regexec()` for the libc differential test.
 - `dev/internal/genlocale` rebuilds this package's `locale/data.bin` from the repository-root file `locale/rv_locale_data.inc`.
